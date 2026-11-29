@@ -1,0 +1,49 @@
+# Normalize text files to LF in the repository and working tree
+* text=auto eol=lf
+
+# Python and configuration
+*.py         text eol=lf
+*.pyi        text eol=lf
+*.toml       text eol=lf
+*.ini        text eol=lf
+*.cfg        text eol=lf
+*.json       text eol=lf
+*.md         text eol=lf
+*.mdc        text eol=lf
+*.txt        text eol=lf
+
+# Frontend
+*.html       text eol=lf
+*.css        text eol=lf
+*.js         text eol=lf
+*.ts         text eol=lf
+*.tsx        text eol=lf
+
+# Docker, scripts, migrations and settings
+Dockerfile   text eol=lf
+*.dockerfile text eol=lf
+*.sh         text eol=lf
+*.bash       text eol=lf
+*.ps1        text eol=lf
+*.sql        text eol=lf
+*.yml        text eol=lf
+*.yaml       text eol=lf
+.env.example text eol=lf
+
+# Windows batch scripts need CRLF
+*.bat        text eol=crlf
+*.cmd        text eol=crlf
+
+# Binary assets: no line-ending conversion
+*.png        binary
+*.jpg        binary
+*.jpeg       binary
+*.webp       binary
+*.gif        binary
+*.ico        binary
+*.pdf        binary
+*.mp4        binary
+*.zip        binary
+*.sqlite     binary
+*.sqlite3    binary
+*.db         binary

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 350" width="680" height="700">
+<rect width="340" height="350" fill="#fff"/>
+<rect x="42" y="8" width="256" height="65" rx="10" fill="#E5F1FF" stroke="#5795E9"/>
+<text x="170" y="33" fill="#202B39" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="bold">ЗАГРУЖЕН</text>
+<text x="170" y="52" fill="#405063" text-anchor="middle" font-family="Arial,sans-serif" font-size="10">Данные соответствуют Keitaro</text>
+<rect x="42" y="111" width="256" height="65" rx="10" fill="#FFF2D2" stroke="#D99A27"/>
+<text x="170" y="136" fill="#202B39" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="bold">ИЗМЕНЕН</text>
+<text x="170" y="155" fill="#405063" text-anchor="middle" font-family="Arial,sans-serif" font-size="10">Есть неопубликованный черновик</text>
+<rect x="42" y="238" width="256" height="65" rx="10" fill="#E1F5E8" stroke="#38A169"/>
+<text x="170" y="263" fill="#202B39" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="bold">ОПУБЛИКОВАН</text>
+<text x="170" y="282" fill="#405063" text-anchor="middle" font-family="Arial,sans-serif" font-size="10">Изменения подтверждены</text>
+<g stroke="#64748b" stroke-width="1.5" fill="none" opacity=".65">
+<path d="M170 73 V108"/><path d="M165 101 L170 109 L175 101"/>
+<path d="M170 176 V235"/><path d="M165 228 L170 236 L175 228"/>
+<path d="M298 143 H324 V40 H299"/><path d="M305 35 L298 40 L305 45"/>
+<path d="M42 143 H16 V40 H41"/><path d="M35 35 L42 40 L35 45"/>
+<path d="M170 303 V328 H16 V40"/><path d="M11 47 L16 39 L21 47"/>
+</g>
+<g font-family="Arial,sans-serif" font-size="10" fill="#64748b" opacity=".85">
+<text x="181" y="91">Редактирование</text>
+<text x="180" y="194">Push успешен</text>
+<text x="180" y="207">+ подтверждение</text>
+<text x="17" y="134" text-anchor="middle" transform="rotate(-90 17 134)">Cancel</text>
+<text x="322" y="93" text-anchor="middle" transform="rotate(-90 322 93)">Конфликт</text>
+<text x="64" y="340">Новое редактирование / Fetch</text>
+</g>
+</svg>

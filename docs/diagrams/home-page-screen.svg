@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="720" viewBox="0 0 640 720">
+<rect width="640" height="720" fill="#ffffff"/>
+<rect x="15" y="15" width="610" height="690" rx="17" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="45" y="59" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700">⌘  Keitaro Campaign Manager</text>
+<rect x="528" y="34" width="78" height="26" rx="13" fill="#F4F5F7" />
+<text x="567.0" y="52" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Главная</text>
+<line x1="37" y1="85" x2="603" y2="85" stroke="#DBDEE3" stroke-width="1"/>
+<text x="45" y="124" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700">Создать кампанию</text>
+<text x="45" y="157" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400">Название кампании</text>
+<rect x="45" y="167" width="550" height="44" rx="7" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="59" y="196" fill="#9298A2" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400">test_ivanov_campaign1</text>
+<text x="45" y="239" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400">GEO-код</text>
+<text x="330" y="239" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400">ID оффера</text>
+<rect x="45" y="249" width="260" height="44" rx="7" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<rect x="330" y="249" width="265" height="44" rx="7" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="59" y="278" fill="#9298A2" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400">AU</text>
+<text x="344" y="278" fill="#9298A2" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400">123</text>
+<rect x="45" y="319" width="550" height="45" rx="8" fill="#F4F5F7" />
+<text x="320" y="348" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Создать кампанию</text>
+<line x1="37" y1="393" x2="603" y2="393" stroke="#DBDEE3" stroke-width="1"/>
+<text x="45" y="432" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700">Открыть существующую кампанию</text>
+<rect x="45" y="454" width="550" height="47" rx="7" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="59" y="483" fill="#9298A2" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400">ID кампании Keitaro</text>
+<rect x="45" y="520" width="550" height="45" rx="7" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="320" y="549" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Открыть редактор</text>
+<text x="320" y="648" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="middle">Схематичный макет: элементы не выполняют запросы</text>
+</svg>

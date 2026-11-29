@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 460" width="660" height="460" role="img" aria-label="Frontend, FastAPI — бизнес-логика, Keitaro, SQLite">
+<rect width="660" height="460" rx="16" fill="#ffffff"/>
+<rect x="24" y="20" width="612" height="91" rx="12" fill="#f4f5f7"/>
+<text x="330" y="56" font-family="Arial,sans-serif" text-anchor="middle" font-size="21" fill="#17191c" font-weight="bold">Frontend</text>
+<text x="330" y="82" font-family="Arial,sans-serif" text-anchor="middle" font-size="14" fill="#777b82">Показывает потоки, офферы, веса и статус изменений</text>
+<g stroke="#9ca3af" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M330 120 V153"/><path d="M324 127 L330 120 L336 127"/><path d="M324 146 L330 153 L336 146"/></g>
+<rect x="24" y="165" width="612" height="93" rx="12" fill="#ffffff" stroke="#d9dde2"/>
+<text x="330" y="201" font-family="Arial,sans-serif" text-anchor="middle" font-size="21" fill="#17191c" font-weight="bold">FastAPI — бизнес-логика</text>
+<text x="330" y="227" font-family="Arial,sans-serif" text-anchor="middle" font-size="14" fill="#777b82">Валидация, синхронизация, пересчет, публикация, проверка конфликтов</text>
+<g stroke="#9ca3af" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M170 268 V304"/><path d="M164 275 L170 268 L176 275"/><path d="M164 297 L170 304 L176 297"/><path d="M490 268 V304"/><path d="M484 275 L490 268 L496 275"/><path d="M484 297 L490 304 L496 297"/></g>
+<rect x="24" y="315" width="296" height="123" rx="12" fill="#fff" stroke="#d9dde2"/>
+<g transform="translate(160 327)" stroke="#7b838d" stroke-width="2" fill="none" stroke-linecap="round"><path d="M-18 24 h36 a11 11 0 0 0 2 -22 a15 15 0 0 0 -29 -2 a12 12 0 0 0 -9 24z"/></g>
+<text x="172" y="384" font-family="Arial,sans-serif" text-anchor="middle" font-size="18" fill="#17191c" font-weight="bold">Keitaro</text>
+<text x="172" y="407" font-family="Arial,sans-serif" text-anchor="middle" font-size="12" fill="#777b82">Кампании, потоки, фактически</text>
+<text x="172" y="424" font-family="Arial,sans-serif" text-anchor="middle" font-size="12" fill="#777b82">опубликованные офферы и веса</text>
+<rect x="340" y="315" width="296" height="123" rx="12" fill="#fff" stroke="#d9dde2"/>
+<g transform="translate(488 327)" stroke="#7b838d" stroke-width="2" fill="none"><ellipse cx="0" cy="6" rx="20" ry="7"/><path d="M-20 6 V26 Q0 40 20 26 V6 M-20 16 Q0 30 20 16"/></g>
+<text x="488" y="384" font-family="Arial,sans-serif" text-anchor="middle" font-size="18" fill="#17191c" font-weight="bold">SQLite</text>
+<text x="488" y="407" font-family="Arial,sans-serif" text-anchor="middle" font-size="12" fill="#777b82">Черновики, последняя известная версия,</text>
+<text x="488" y="424" font-family="Arial,sans-serif" text-anchor="middle" font-size="12" fill="#777b82">архив привязок, закрепленные веса</text>
+</svg>

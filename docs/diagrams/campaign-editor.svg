@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="910" viewBox="0 0 720 910">
+<rect width="720" height="910" fill="#ffffff"/>
+<rect x="15" y="15" width="690" height="880" rx="17" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="43" y="61" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700">←  Кампания #123</text>
+<rect x="590" y="36" width="98" height="26" rx="13" fill="#F4F5F7" />
+<text x="639.0" y="54" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Редактор</text>
+<rect x="44" y="83" width="198" height="26" rx="13" fill="#F4F5F7" />
+<text x="143.0" y="101" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">test_ivanov_campaign1</text>
+<rect x="255" y="83" width="168" height="26" rx="13" fill="#E7F5E9" />
+<text x="339.0" y="101" fill="#298A4A" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Синхронизировано</text>
+<line x1="38" y1="128" x2="682" y2="128" stroke="#DBDEE3" stroke-width="1"/>
+<text x="43" y="165" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700">Поток №2 — офферы</text>
+<rect x="618" y="142" width="66" height="26" rx="13" fill="#F4F5F7" />
+<text x="651.0" y="160" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">CLEAN</text>
+<rect x="43" y="187" width="634" height="68" rx="9" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="61" y="215" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700">Offer A</text>
+<text x="61" y="236" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400">ID: пример</text>
+<text x="514" y="225" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700">34%</text>
+<text x="598" y="225" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400">♧</text>
+<text x="641" y="225" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400">×</text>
+<rect x="43" y="265" width="634" height="68" rx="9" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="61" y="293" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700">Offer B</text>
+<text x="61" y="314" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400">ID: пример</text>
+<text x="514" y="303" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700">33%</text>
+<text x="598" y="303" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400">♧</text>
+<text x="641" y="303" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400">×</text>
+<rect x="43" y="343" width="634" height="68" rx="9" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="61" y="371" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700">Offer C</text>
+<text x="61" y="392" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400">ID: пример</text>
+<text x="514" y="381" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700">33%</text>
+<text x="598" y="381" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400">♧</text>
+<text x="641" y="381" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400">×</text>
+<rect x="43" y="429" width="634" height="57" rx="8" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="62" y="464" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400">＋  Найти и добавить оффер</text>
+<text x="643" y="464" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="400">⌕</text>
+<rect x="43" y="504" width="634" height="116" rx="10" fill="#F4F5F7" />
+<text x="61" y="538" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700">Неопубликованные изменения</text>
+<rect x="593" y="518" width="66" height="26" rx="13" fill="#F4F5F7" />
+<text x="626.0" y="536" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Нет</text>
+<rect x="58" y="557" width="191" height="45" rx="7" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="153.5" y="585" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Fetch</text>
+<rect x="262" y="557" width="191" height="45" rx="7" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="357.5" y="585" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Cancel</text>
+<rect x="466" y="557" width="193" height="45" rx="7" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="562.5" y="585" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Push to KT</text>
+<text x="43" y="660" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700">Архивные офферы</text>
+<rect x="43" y="677" width="634" height="54" rx="8" fill="#F4F5F7" />
+<text x="61" y="711" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400">Offer D — 0%</text>
+<text x="573" y="711" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700">Bring Back</text>
+<line x1="38" y1="754" x2="682" y2="754" stroke="#DBDEE3" stroke-width="1"/>
+<text x="43" y="796" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700">Поток №1 — Google</text>
+<text x="43" y="819" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400">Только отображение</text>
+<rect x="517" y="785" width="160" height="26" rx="13" fill="#F4F5F7" />
+<text x="597.0" y="803" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Без редактирования</text>
+</svg>

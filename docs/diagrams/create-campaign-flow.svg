@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="680" viewBox="0 0 640 680">
+<rect width="640" height="680" fill="#ffffff"/>
+<rect x="15" y="15" width="610" height="650" rx="16" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<rect x="62" y="45" width="516" height="100" rx="10" fill="#F4F5F7" />
+<text x="320" y="90" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle">Нажали «Создать кампанию»</text>
+<line x1="320" y1="145" x2="320" y2="180" stroke="#657080" stroke-width="2"/>
+<path d="M 314 173 L 320 180 L 326 173" fill="none" stroke="#657080" stroke-width="2" stroke-linecap="round"/>
+<rect x="62" y="188" width="516" height="120" rx="10" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="320" y="233" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle">FastAPI создает объекты в Keitaro</text>
+<text x="320" y="263" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="middle">Проверка данных → кампания → потоки → подтверждение</text>
+<line x1="320" y1="308" x2="320" y2="342" stroke="#657080" stroke-width="2"/>
+<path d="M 314 335 L 320 342 L 326 335" fill="none" stroke="#657080" stroke-width="2" stroke-linecap="round"/>
+<rect x="62" y="350" width="516" height="125" rx="10" fill="#EAF8EE" />
+<text x="320" y="396" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle">✓  Кампания успешно создана</text>
+<text x="320" y="426" fill="#657080" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="middle">Получен ID кампании</text>
+<line x1="320" y1="475" x2="320" y2="514" stroke="#657080" stroke-width="2"/>
+<path d="M 314 507 L 320 514 L 326 507" fill="none" stroke="#657080" stroke-width="2" stroke-linecap="round"/>
+<rect x="62" y="522" width="516" height="108" rx="10" fill="white" stroke="#DBDEE3" stroke-width="1"/>
+<text x="320" y="566" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">Автоматически открываем редактор</text>
+<text x="320" y="595" fill="#1B2430" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">созданной кампании</text>
+</svg>
