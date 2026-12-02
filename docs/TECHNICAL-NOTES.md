@@ -8,7 +8,7 @@
 
 **Backend:** Python 3.14.x; FastAPI 0.165.0; SQLAlchemy 2.0.58; SQLite со стандартным драйвером `sqlite3`; Alembic 1.20.1; HTTPX 0.29.0; Uvicorn без extra `standard`; Pydantic — прямая зависимость (схемы запросов и ответов). Обработчики FastAPI, сессии SQLAlchemy и клиент Keitaro — **синхронные**. Без FastAPI `[standard]` и без `aiosqlite`.
 
-**Frontend:** Vue 3.5.x (не ниже 3.5.34); Vite 8.x; Vue Router 5.x; JavaScript без TypeScript; стили — обычный CSS. Сборка и зависимости через npm и `package-lock.json`. Без Pinia, Nuxt и UI-библиотеки.
+**Frontend:** Vue 3.5.x (не ниже 3.5.34); Vite 8.x; Vue Router 5.x; JavaScript без TypeScript; стили — обычный CSS. Сборка и зависимости через npm и `package-lock.json`. Без Pinia и Nuxt. Решение об использовании UI-библиотеки принимается при реализации интерфейса, если она позволит сократить объем работы без неоправданного усложнения.
 
 **Тестирование:** pytest 9.2.0; FastAPI `TestClient`; имитация Keitaro через `unittest.mock` и/или HTTPX `MockTransport`. Автотесты — пересчёт весов, черновики, конфликты и HTTP API приложения; **записывающие** запросы к учебному стенду в автотестах не выполняются.
 
