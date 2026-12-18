@@ -1,0 +1,21 @@
+[project]
+name = "keitaro-campaign-manager"
+version = "0.1.0"
+description = "Keitaro campaign manager — local editor backend"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi==0.165.0",
+    "sqlalchemy==2.0.58",
+    "alembic==1.20.1",
+    "httpx==0.29.0",
+    "uvicorn==0.58.0",
+    "pydantic==2.14.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+]
+
+[tool.uv]
+package = false

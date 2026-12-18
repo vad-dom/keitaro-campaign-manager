@@ -77,7 +77,7 @@ flowchart LR
 Файлы:
 
 - новые каталоги `backend/app/`, `backend/alembic/`, `backend/scripts/`, `frontend/src/`;
-- [.env.example](.env.example): `KEITARO_BASE_URL=https://keitaro-for-tests.etolegko.com/admin_api/v1`, пустой `KEITARO_API_KEY`, `DATABASE_URL=sqlite:////data/keitaro.db`, `LOG_LEVEL=INFO`;
+- [.env.example](.env.example): `KEITARO_API_URL=https://keitaro-for-tests.etolegko.com/admin_api/v1`, пустой `KEITARO_API_KEY`, `DATABASE_URL=sqlite:////data/keitaro.db`, `LOG_LEVEL=INFO`;
 - [.dockerignore](backend/.dockerignore): `.env`, `.venv`, `__pycache__`, `*.db`, тесты и кэш;
 - правка [.gitignore](.gitignore): добавить `node_modules/`, `dist/`, `.vite/`. Секреты, `*.db` и `.env` там уже исключены, `.env.example` уже разрешён. [.gitattributes](.gitattributes) уже задаёт LF для Python, YAML и Dockerfile, его не менять без находки.
 
@@ -128,7 +128,7 @@ Compose:
 
 Файлы: [backend/app/main.py](backend/app/main.py), [backend/app/config.py](backend/app/config.py), [backend/app/logging_config.py](backend/app/logging_config.py), [backend/app/routes.py](backend/app/routes.py).
 
-При старте приложение требует непустые `KEITARO_BASE_URL` и `KEITARO_API_KEY`. Пустой ключ — ошибка конфигурации, процесс с ним не запускается и значение не печатает. Журнал — стандартный `logging`: уровень из `LOG_LEVEL`, логгеры `httpx` и `httpcore` не ниже `WARNING`. Фильтр маскирует ключ, загруженный в этот процесс, если он попал в текст сообщения. Заголовки запроса в журнал не пишутся.
+При старте приложение требует непустые `KEITARO_API_URL` и `KEITARO_API_KEY`. Пустой ключ — ошибка конфигурации, процесс с ним не запускается и значение не печатает. Журнал — стандартный `logging`: уровень из `LOG_LEVEL`, логгеры `httpx` и `httpcore` не ниже `WARNING`. Фильтр маскирует ключ, загруженный в этот процесс, если он попал в текст сообщения. Заголовки запроса в журнал не пишутся.
 
 Маршрут `GET /api/health` пока отвечает только статусом процесса. Базу он начнёт проверять после шага 8.
 

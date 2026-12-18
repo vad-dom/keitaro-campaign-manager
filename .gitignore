@@ -28,5 +28,10 @@ Thumbs.db
 # Логи
 *.log
 
+# Frontend
+node_modules/
+dist/
+.vite/
+
 # Демонстрационное видео
 /docs/editor-behavior-video/campaign-flow_edit.mp4
