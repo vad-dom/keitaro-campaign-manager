@@ -4,7 +4,7 @@ overview: Независимое сравнение трёх схем SQLite д�
 todos:
   - id: agree-schema-c
     content: Согласовать вариант C до правки плана схемы и до миграций
-    status: pending
+    status: completed
 isProject: false
 ---
 

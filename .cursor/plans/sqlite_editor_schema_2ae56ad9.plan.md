@@ -4,10 +4,10 @@ overview: "Окончательная схема SQLite варианта C: stre
 todos:
   - id: agree-schema
     content: Утвердить схему варианта C с base_placement, confirmed_share и confirmed_state
-    status: pending
+    status: completed
   - id: record-architecture
     content: После утверждения зафиксировать модель в docs/ARCHITECTURE.md отдельным шагом, без кода, пока его не запросили
-    status: pending
+    status: completed
 isProject: false
 ---
 
