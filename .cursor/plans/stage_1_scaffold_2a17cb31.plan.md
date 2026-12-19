@@ -15,7 +15,7 @@ todos:
     content: Сгенерировать uv.lock и package-lock.json внутри контейнеров и установить зависимости
     status: pending
   - id: api-log
-    content: Синхронный FastAPI, настройки и журнал без секретов
+    content: Синхронный FastAPI, настройки, журнал без секретов и Ruff в dev-зависимостях
     status: pending
   - id: keitaro-read
     content: HTTPX-клиент и проверка GET /campaigns без вывода ключа
@@ -30,7 +30,7 @@ todos:
     content: Скрипт проверки внешних ключей, CHECK, BEGIN IMMEDIATE и busy_timeout
     status: pending
   - id: vue
-    content: Страница Vue с health-запросом, прокси и сборка Vite
+    content: Страница Vue с health-запросом, прокси, сборка Vite, ESLint и Prettier
     status: pending
   - id: readiness
     content: Проверка с нуля, сохранность volume и обновление README по факту
@@ -124,15 +124,19 @@ Compose:
 
 Проверка: образ `api` собирается, а его обычный старт не содержит `uv sync`. Первый запуск `web` выполняет `npm ci` и записывает признак. Второй запуск с тем же `package-lock.json` пропускает `npm ci` и сразу запускает Vite. После изменения lock-файла установка выполняется снова. Прерванный `npm ci` не обновляет признак и не оставляет Vite работать на неполном `node_modules`. В журнале установки нет отката на другую мажорную версию Vue, Vite или Vue Router. Если пакет не ставится на Python 3.14 или Node 24, шаг останавливается и расхождение показывается до смены версии.
 
-## Шаг 5. Минимальный FastAPI, настройки и журнал
+## Шаг 5. Минимальный FastAPI, настройки, журнал и Ruff
 
-Файлы: [backend/app/main.py](backend/app/main.py), [backend/app/config.py](backend/app/config.py), [backend/app/logging_config.py](backend/app/logging_config.py), [backend/app/routes.py](backend/app/routes.py).
+Файлы: [backend/app/main.py](backend/app/main.py), [backend/app/config.py](backend/app/config.py), [backend/app/logging_config.py](backend/app/logging_config.py), [backend/app/routes.py](backend/app/routes.py), дополнение [backend/pyproject.toml](backend/pyproject.toml).
 
 При старте приложение требует непустые `KEITARO_API_URL` и `KEITARO_API_KEY`. Пустой ключ — ошибка конфигурации, процесс с ним не запускается и значение не печатает. Журнал — стандартный `logging`: уровень из `LOG_LEVEL`, логгеры `httpx` и `httpcore` не ниже `WARNING`. Фильтр маскирует ключ, загруженный в этот процесс, если он попал в текст сообщения. Заголовки запроса в журнал не пишутся.
 
 Маршрут `GET /api/health` пока отвечает только статусом процесса. Базу он начнёт проверять после шага 8.
 
-Проверка: контейнер `api` стартует, `http://127.0.0.1:8000/api/health` отвечает успехом, в `docker compose logs api` нет значения ключа.
+В уже существующую dev-группу `pyproject.toml` добавляется Ruff. Номер версии заранее не назначается: перед записью проверяется, что выбранный выпуск поддерживает Python 3.14. Если он не ставится, шаг останавливается, и расхождение показывается до смены версии. `uv.lock` после этого обновляется во временном контейнере, как на шаге 4. На Windows Python-зависимости не устанавливаются.
+
+Образ `api` по-прежнему собирается с `--no-dev`. Обычный старт не вызывает `uv sync` и не ставит Ruff в работающий процесс. Проверка выполняется одноразовым контейнером из этого образа, без нового сервиса Compose: `uv sync --frozen --no-install-project --group dev`, затем Ruff. Отдельный файл конфигурации не заводится. В `pyproject.toml` остаётся минимальная секция Ruff со штатным форматированием и штатным набором проверок, без дополнительных семейств правил. Целевую версию Python Ruff берёт из `requires-python`. Если выбранному выпуску этого недостаточно, Python 3.14 указывается одной явной настройкой.
+
+Проверка: контейнер `api` стартует, `http://127.0.0.1:8000/api/health` отвечает успехом, в `docker compose logs api` нет значения ключа. На Python-файлах, созданных к этому шагу, в одноразовом контейнере `ruff format --check` и `ruff check` завершаются без замечаний. Если замечание относится только к оформлению, форматирование выполняется в том же контейнере, и обе команды повторяются.
 
 ## Шаг 6. Синхронный клиент Keitaro и безопасное чтение
 
@@ -188,13 +192,19 @@ Compose:
 
 Если любой пункт не выполняется, реализация этапа останавливается. Схема, WAL и другой режим блокировок сами не подменяются; расхождение описывается и обсуждается. Успешный результат коротко фиксируется в `TECHNICAL-NOTES.md` как проверенное поведение этих версий.
 
-## Шаг 10. Минимальная страница Vue
+## Шаг 10. Минимальная страница Vue, ESLint и Prettier
 
-Файлы: [frontend/index.html](frontend/index.html), [frontend/vite.config.js](frontend/vite.config.js), [frontend/src/main.js](frontend/src/main.js), [frontend/src/router.js](frontend/src/router.js), [frontend/src/App.vue](frontend/src/App.vue), [frontend/src/views/HomeView.vue](frontend/src/views/HomeView.vue), [frontend/src/styles.css](frontend/src/styles.css).
+Файлы: [frontend/index.html](frontend/index.html), [frontend/vite.config.js](frontend/vite.config.js), [frontend/src/main.js](frontend/src/main.js), [frontend/src/router.js](frontend/src/router.js), [frontend/src/App.vue](frontend/src/App.vue), [frontend/src/views/HomeView.vue](frontend/src/views/HomeView.vue), [frontend/src/styles.css](frontend/src/styles.css), дополнение [frontend/package.json](frontend/package.json).
 
 Один маршрут `/`. Страница запрашивает `GET /api/health` и показывает ответ. Прокси Vite отправляет `/api` на сервис `api`. В исходниках и собранных файлах нет адреса Keitaro и ключа.
 
-Проверка в браузере: открыть `http://localhost:5173`, увидеть успешный ответ health. Отдельно в контейнере `web` выполнить `npm run build` и убедиться, что `dist/` собирается. Каталог `dist/` остаётся вне Git.
+В `devDependencies` добавляются ESLint, eslint-plugin-vue и Prettier. Версии заранее не назначаются: перед записью проверяется, что выпуски совместимы с Node.js 24 и с уже установленными Vue и Vite. Другие пакеты проверки не добавляются. Для файлов Vue достаточно eslint-plugin-vue, отдельный парсер не ставится. Конфигурация ESLint берётся в формате, который требует выбранная мажорная версия: рекомендуемый минимум для JavaScript и Vue, без правил, которые только задают оформление. Короткий файл Prettier сохраняет его стандартное оформление и не дублирует проверки ESLint.
+
+`package-lock.json` обновляется во временном контейнере Node, как на шаге 4. На Windows npm не запускается. Каталог `node_modules` — именованный volume `web_node_modules`. `docker-entrypoint.sh` выполняет `npm ci` только когда контрольная сумма `package-lock.json` отличается от `node_modules/.package-lock.sha256`, и записывает новый признак после успешной установки. Следующий запуск `web` через этот скрипт видит новую сумму, заново ставит зависимости в volume, включая dev-зависимости, и обновляет признак. Пока установка не прошла, команды проверки не запускаются. Запуск, который подменяет команду сервиса и не вызывает скрипт, сам `npm ci` не выполняет.
+
+В `package.json` добавляются скрипты `lint`, `format` и `format:check`. Они выполняются в контейнере `web` с тем же volume.
+
+Проверка в браузере: открыть `http://localhost:5173`, увидеть успешный ответ health. Отдельно в контейнере `web` выполнить `npm run build` и убедиться, что `dist/` собирается. Каталог `dist/` остаётся вне Git. После установки по новой контрольной сумме `npm run lint` и `npm run format:check` проходят на созданных компонентах Vue и файлах JavaScript этой страницы. Если `format:check` показывает только расхождение оформления, `npm run format` выполняется в том же контейнере, и проверка повторяется.
 
 ## Шаг 11. Документы и отметки этапа
 
@@ -230,6 +240,8 @@ Compose:
 - в исходниках, `dist/`, логах и конфигурации образа нет API-ключа; `.env` не попадает в Git;
 - после `alembic upgrade` во временной базе скрипт шага 9 завершается успешно;
 - в рабочую базу вручную записывается одна строка `stream_editor`, контейнер пересоздаётся без удаления volume, строка остаётся на месте;
-- `docker compose down` без `-v` сохраняет файл, повторный `up` не теряет его и не ломает уже применённую миграцию.
+- `docker compose down` без `-v` сохраняет файл, повторный `up` не теряет его и не ломает уже применённую миграцию;
+- в одноразовом контейнере из образа `api` после `uv sync --frozen --no-install-project --group dev` команды `ruff format --check` и `ruff check` проходят на Python-коде этапа; на Windows эти зависимости не ставятся;
+- в контейнере `web`, после того как `docker-entrypoint.sh` обновил volume `web_node_modules` по контрольной сумме `package-lock.json`, `npm run lint` и `npm run format:check` завершаются успешно.
 
 После этого критерий этапа 1 из плана реализации считается выполненным: приложение поднимается Compose, SQLite переживает пересоздание контейнера, миграции применяются, безопасное чтение Keitaro подтверждено.
