@@ -16,6 +16,7 @@ venv/
 *.db
 *.sqlite
 *.sqlite3
+/backend/scripts/check_sqlite.py
 
 # IDE
 .idea/
