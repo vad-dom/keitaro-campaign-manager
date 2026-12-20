@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Request
 
-from app.keitaro import KeitaroAuthError, KeitaroError, KeitaroHTTPError
+from app.keitaro import KeitaroAuthError, KeitaroError
 
 router = APIRouter()
 
