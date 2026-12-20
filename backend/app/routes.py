@@ -1,13 +1,23 @@
 from fastapi import APIRouter, HTTPException, Request
+from sqlalchemy.exc import SQLAlchemyError
 
+from app.db import check_database_connection
 from app.keitaro import KeitaroAuthError, KeitaroError
 
 router = APIRouter()
 
 
 @router.get("/api/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def health(request: Request) -> dict[str, str]:
+    engine = request.app.state.db_engine
+    try:
+        check_database_connection(engine)
+    except SQLAlchemyError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="database connection failed",
+        ) from exc
+    return {"status": "ok", "database": "ok"}
 
 
 @router.get("/api/keitaro/campaigns")
