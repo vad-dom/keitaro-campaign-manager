@@ -58,8 +58,8 @@ onMounted(() => {
     <section class="panel">
       <h1 class="panel__title">Проверка каркаса</h1>
       <p class="panel__lead">
-        Стартовая страница этапа 1. Запрос идёт на наш backend через прокси
-        Vite (<code>/api/health</code>), без прямого обращения к Keitaro.
+        Стартовая страница этапа 1. Запрос идёт на наш backend через прокси Vite
+        (<code>/api/health</code>), без прямого обращения к Keitaro.
       </p>
 
       <HealthStatusCard

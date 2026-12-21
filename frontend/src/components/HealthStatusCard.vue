@@ -32,7 +32,11 @@ defineEmits(['retry']);
       role="alert"
     >
       <p>{{ errorMessage }}</p>
-      <button type="button" class="button button--secondary" @click="$emit('retry')">
+      <button
+        type="button"
+        class="button button--secondary"
+        @click="$emit('retry')"
+      >
         Повторить
       </button>
     </div>
