@@ -4,37 +4,37 @@ overview: "Последовательная сборка каркаса этап
 todos:
   - id: scaffold-secrets
     content: Каталоги, .env.example, .gitignore и .dockerignore без секретов
-    status: pending
+    status: completed
   - id: manifests
     content: pyproject.toml и package.json на утверждённых версиях, без лишних пакетов
-    status: pending
+    status: completed
   - id: docker
     content: "Dockerfile API и Compose: исходники, volume SQLite, порты только на 127.0.0.1"
-    status: pending
+    status: completed
   - id: locks
     content: Сгенерировать uv.lock и package-lock.json внутри контейнеров и установить зависимости
-    status: pending
+    status: completed
   - id: api-log
     content: Синхронный FastAPI, настройки, журнал без секретов и Ruff в dev-зависимостях
-    status: pending
+    status: completed
   - id: keitaro-read
     content: HTTPX-клиент и проверка GET /campaigns без вывода ключа
-    status: pending
+    status: completed
   - id: models
     content: Модели stream_editor и stream_offer и PRAGMA соединения SQLite
-    status: pending
+    status: completed
   - id: alembic
     content: Просмотренная начальная миграция и применение при старте
-    status: pending
+    status: completed
   - id: sqlite-check
     content: Скрипт проверки внешних ключей, CHECK, BEGIN IMMEDIATE и busy_timeout
-    status: pending
+    status: completed
   - id: vue
     content: Страница Vue с health-запросом, прокси, сборка Vite, ESLint и Prettier
-    status: pending
+    status: completed
   - id: readiness
     content: Проверка с нуля, сохранность volume и обновление README по факту
-    status: pending
+    status: completed
 isProject: false
 ---
 
