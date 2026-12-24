@@ -1,6 +1,9 @@
-"""HTTP API tests for campaign creation (TDD harness)."""
+"""HTTP API tests for campaign creation (step 2 validation)."""
 
 from __future__ import annotations
+
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 import httpx
 import pytest
@@ -8,6 +11,17 @@ from fastapi.testclient import TestClient
 
 from app.keitaro import KeitaroClient
 from tests.conftest import sqlite_file_url
+
+EXISTING_OFFER_ID = 18_001
+DOMAIN_ID = 1813
+GROUP_ID = 10332
+SOURCE_ID = 836
+
+_CAMPAIGN_BODY = {
+    "name": "test_campaign",
+    "geo": "GM",
+    "offer_id": EXISTING_OFFER_ID,
+}
 
 
 @pytest.fixture(scope="session")
@@ -20,6 +34,9 @@ def fastapi_app(tmp_path_factory: pytest.TempPathFactory):
     monkeypatch.setenv("KEITARO_API_KEY", "test-api-key")
     monkeypatch.setenv("DATABASE_URL", sqlite_file_url(db_file))
     monkeypatch.setenv("LOG_LEVEL", "WARNING")
+    monkeypatch.setenv("KEITARO_DOMAIN_ID", str(DOMAIN_ID))
+    monkeypatch.setenv("KEITARO_GROUP_ID", str(GROUP_ID))
+    monkeypatch.setenv("KEITARO_TRAFFIC_SOURCE_ID", str(SOURCE_ID))
     try:
         from app.main import app
 
@@ -28,34 +45,19 @@ def fastapi_app(tmp_path_factory: pytest.TempPathFactory):
         monkeypatch.undo()
 
 
-@pytest.fixture
-def keitaro_mock_transport() -> tuple[list[httpx.Request], httpx.MockTransport]:
-    """Record Keitaro HTTP calls; default handler answers safe read-only stubs."""
-    recorded: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        recorded.append(request)
-        if request.method == "GET" and request.url.path == "/campaigns":
-            return httpx.Response(200, json=[])
-        return httpx.Response(404)
-
-    return recorded, httpx.MockTransport(handler)
-
-
-@pytest.fixture
+@contextmanager
 def api_client(
     fastapi_app,
-    keitaro_mock_transport: tuple[list[httpx.Request], httpx.MockTransport],
-):
-    """TestClient with lifespan; Keitaro uses MockTransport (no real network).
+    keitaro_handler: Callable[[httpx.Request], httpx.Response],
+) -> Iterator[tuple[TestClient, list[httpx.Request]]]:
+    """``TestClient`` with lifespan and a single Keitaro ``MockTransport``."""
+    keitaro_requests: list[httpx.Request] = []
 
-    MockTransport is applied after lifespan startup: ``main.lifespan`` always
-    builds ``KeitaroClient(settings)`` without a transport, and Starlette
-    ``TestClient`` has no public hook to pass transport into lifespan beforehand.
-    Replacing ``app.state.keitaro`` right after startup is the supported test path
-    without changing application wiring.
-    """
-    _, transport = keitaro_mock_transport
+    def recording_handler(request: httpx.Request) -> httpx.Response:
+        keitaro_requests.append(request)
+        return keitaro_handler(request)
+
+    transport = httpx.MockTransport(recording_handler)
     with TestClient(fastapi_app) as client:
         startup_client = fastapi_app.state.keitaro
         startup_client.close()
@@ -64,38 +66,138 @@ def api_client(
             transport=transport,
         )
         try:
-            yield client
+            yield client, keitaro_requests
         finally:
             fastapi_app.state.keitaro.close()
 
 
-def test_post_campaigns_endpoint_not_registered_baseline(
-    api_client: TestClient,
-) -> None:
-    """Temporary baseline: route is absent today (HTTP 404).
+def handler_prerequisites_catalog(
+    request: httpx.Request,
+    *,
+    offer_json: dict[str, object] | None = None,
+    domains_json: list[dict[str, object]] | None = None,
+) -> httpx.Response:
+    if request.method == "POST":
+        return httpx.Response(500, json={"error": "unexpected Keitaro write"})
 
-    On step 2 replace this with a behavior test that must fail first because
-    ``POST /api/campaigns`` is missing, then pass after implementation.
-    """
-    response = api_client.post(
-        "/api/campaigns",
-        json={"name": "test_campaign", "geo": "GM", "offer_id": 18_001},
-    )
-    assert response.status_code == 404
+    path = request.url.path
+    if path == f"/offers/{EXISTING_OFFER_ID}":
+        body = (
+            offer_json
+            if offer_json is not None
+            else {"id": EXISTING_OFFER_ID, "name": "mock-offer"}
+        )
+        return httpx.Response(200, json=body)
+    if path == "/domains":
+        payload = domains_json if domains_json is not None else [{"id": DOMAIN_ID}]
+        return httpx.Response(200, json=payload)
+    if path == "/groups":
+        return httpx.Response(200, json=[{"id": GROUP_ID}])
+    if path == "/traffic_sources":
+        return httpx.Response(200, json=[{"id": SOURCE_ID}])
+    return httpx.Response(404)
 
 
-def test_api_client_reaches_app_and_mocks_keitaro(
-    api_client: TestClient,
-    keitaro_mock_transport: tuple[list[httpx.Request], httpx.MockTransport],
-) -> None:
-    recorded, _ = keitaro_mock_transport
-    health = api_client.get("/api/health")
-    assert health.status_code == 200
-    assert health.json()["status"] == "ok"
+def _assert_no_keitaro_posts(recorded: list[httpx.Request]) -> None:
+    assert not any(request.method == "POST" for request in recorded)
 
-    campaigns = api_client.get("/api/keitaro/campaigns")
-    assert campaigns.status_code == 200
-    assert campaigns.json()["count"] == 0
-    assert len(recorded) == 1
-    assert recorded[0].method == "GET"
-    assert recorded[0].url.path == "/campaigns"
+
+def test_reject_invalid_request_fields_before_keitaro(fastapi_app) -> None:
+    def keitaro_must_not_be_called(request: httpx.Request) -> httpx.Response:
+        raise AssertionError(
+            f"unexpected Keitaro request: {request.method} {request.url}"
+        )
+
+    with api_client(fastapi_app, keitaro_must_not_be_called) as (client, recorded):
+        whitespace_name = client.post(
+            "/api/campaigns",
+            json={**_CAMPAIGN_BODY, "name": "   "},
+        )
+        assert whitespace_name.status_code == 422
+
+        non_positive_offer = client.post(
+            "/api/campaigns",
+            json={**_CAMPAIGN_BODY, "offer_id": 0},
+        )
+        assert non_positive_offer.status_code == 422
+        assert recorded == []
+
+
+def test_reject_before_write_invalid_geo_or_missing_offer(fastapi_app) -> None:
+    with api_client(
+        fastapi_app,
+        lambda req: handler_prerequisites_catalog(req),
+    ) as (client, recorded_geo):
+        response = client.post(
+            "/api/campaigns",
+            json={**_CAMPAIGN_BODY, "geo": "ZZ"},
+        )
+        assert response.status_code == 422
+        _assert_no_keitaro_posts(recorded_geo)
+
+    def missing_offer_handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET" and request.url.path == f"/offers/{99_999}":
+            return httpx.Response(404)
+        if request.method == "POST":
+            return httpx.Response(500)
+        return handler_prerequisites_catalog(request)
+
+    with api_client(fastapi_app, missing_offer_handler) as (client, recorded_offer):
+        response = client.post(
+            "/api/campaigns",
+            json={**_CAMPAIGN_BODY, "offer_id": 99_999},
+        )
+        assert response.status_code == 422
+        _assert_no_keitaro_posts(recorded_offer)
+
+
+def test_geo_normalized_to_uppercase_before_create_step(fastapi_app) -> None:
+    with api_client(
+        fastapi_app,
+        lambda req: handler_prerequisites_catalog(req),
+    ) as (client, recorded):
+        response = client.post(
+            "/api/campaigns",
+            json={**_CAMPAIGN_BODY, "geo": "gm"},
+        )
+        assert response.status_code == 501
+        assert response.json() == {
+            "detail": "Campaign creation is not implemented yet",
+            "normalized_geo": "GM",
+        }
+        _assert_no_keitaro_posts(recorded)
+
+
+def test_reject_before_write_configured_domain_missing(fastapi_app) -> None:
+    with api_client(
+        fastapi_app,
+        lambda req: handler_prerequisites_catalog(req, domains_json=[]),
+    ) as (client, recorded):
+        response = client.post("/api/campaigns", json=_CAMPAIGN_BODY)
+        assert response.status_code == 502
+        _assert_no_keitaro_posts(recorded)
+
+
+def test_invalid_offer_payload_from_keitaro_is_integration_error(fastapi_app) -> None:
+    with api_client(
+        fastapi_app,
+        lambda req: handler_prerequisites_catalog(req, offer_json={}),
+    ) as (client, recorded):
+        response = client.post("/api/campaigns", json=_CAMPAIGN_BODY)
+        assert response.status_code == 502
+        assert response.json()["detail"] == "Keitaro returned an invalid offer response"
+        _assert_no_keitaro_posts(recorded)
+
+
+def test_harness_lists_campaigns_via_mock(fastapi_app) -> None:
+    def campaigns_only(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET" and request.url.path == "/campaigns":
+            return httpx.Response(200, json=[])
+        return httpx.Response(404)
+
+    with api_client(fastapi_app, campaigns_only) as (client, recorded):
+        assert client.get("/api/health").status_code == 200
+        body = client.get("/api/keitaro/campaigns").json()
+        assert body["count"] == 0
+        assert len(recorded) == 1
+        assert recorded[0].url.path == "/campaigns"
