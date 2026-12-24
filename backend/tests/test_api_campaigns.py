@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
@@ -187,6 +188,185 @@ def test_invalid_offer_payload_from_keitaro_is_integration_error(fastapi_app) ->
         assert response.status_code == 502
         assert response.json()["detail"] == "Keitaro returned an invalid offer response"
         _assert_no_keitaro_posts(recorded)
+
+
+MOCK_CAMPAIGN_ID = 910
+MOCK_GEO_STREAM_ID = 5001
+MOCK_OFFERS_STREAM_ID = 5002
+_SUCCESS_CAMPAIGN_NAME = "test_dombinskii_create_success"
+
+
+def _parse_json(request: httpx.Request) -> object:
+    return json.loads(request.content.decode())
+
+
+def _expected_campaign_post(name: str) -> dict[str, object]:
+    return {
+        "name": name,
+        "type": "position",
+        "domain_id": DOMAIN_ID,
+        "group_id": GROUP_ID,
+        "traffic_source_id": SOURCE_ID,
+    }
+
+
+def _handler_successful_create_chain(request: httpx.Request) -> httpx.Response:
+    """Stateful mock: prerequisites, writes, and confirmation reads."""
+    method = request.method
+    path = request.url.path
+
+    if method == "GET":
+        if path == f"/offers/{EXISTING_OFFER_ID}":
+            return httpx.Response(
+                200, json={"id": EXISTING_OFFER_ID, "name": "mock-offer"}
+            )
+        if path == "/domains":
+            return httpx.Response(200, json=[{"id": DOMAIN_ID}])
+        if path == "/groups" and request.url.params.get("type") == "campaigns":
+            return httpx.Response(200, json=[{"id": GROUP_ID}])
+        if path == "/traffic_sources":
+            return httpx.Response(200, json=[{"id": SOURCE_ID}])
+        if path == f"/campaigns/{MOCK_CAMPAIGN_ID}":
+            return httpx.Response(
+                200,
+                json={
+                    "id": MOCK_CAMPAIGN_ID,
+                    **_expected_campaign_post(_SUCCESS_CAMPAIGN_NAME),
+                },
+            )
+        if path == f"/streams/{MOCK_GEO_STREAM_ID}":
+            return httpx.Response(
+                200,
+                json={
+                    "id": MOCK_GEO_STREAM_ID,
+                    "campaign_id": MOCK_CAMPAIGN_ID,
+                    "name": "Geo GM",
+                    "type": "regular",
+                    "schema": "redirect",
+                    "action_type": "http",
+                    "action_payload": "https://google.com",
+                    "position": 1,
+                    "filters": [
+                        {
+                            "name": "country",
+                            "mode": "accept",
+                            "payload": ["GM"],
+                        }
+                    ],
+                },
+            )
+        if path == f"/streams/{MOCK_OFFERS_STREAM_ID}":
+            return httpx.Response(
+                200,
+                json={
+                    "id": MOCK_OFFERS_STREAM_ID,
+                    "campaign_id": MOCK_CAMPAIGN_ID,
+                    "name": "Офферы",
+                    "type": "default",
+                    "schema": "landings",
+                    "position": 2,
+                    "offers": [
+                        {
+                            "offer_id": EXISTING_OFFER_ID,
+                            "share": 100,
+                            "state": "active",
+                        }
+                    ],
+                },
+            )
+        if path == f"/campaigns/{MOCK_CAMPAIGN_ID}/streams":
+            return httpx.Response(
+                200,
+                json=[
+                    {"id": MOCK_GEO_STREAM_ID, "position": 1, "name": "Geo GM"},
+                    {"id": MOCK_OFFERS_STREAM_ID, "position": 2, "name": "Офферы"},
+                ],
+            )
+        return httpx.Response(404)
+
+    if method == "POST" and path == "/campaigns":
+        body = _parse_json(request)
+        assert body == _expected_campaign_post(_SUCCESS_CAMPAIGN_NAME)
+        assert "alias" not in body
+        return httpx.Response(
+            200,
+            json={"id": MOCK_CAMPAIGN_ID, **body},
+        )
+
+    if method == "POST" and path == "/streams":
+        body = _parse_json(request)
+        assert isinstance(body, dict)
+        offers_body = {
+            "campaign_id": MOCK_CAMPAIGN_ID,
+            "name": "Офферы",
+            "type": "default",
+            "schema": "landings",
+            "position": 2,
+            "offers": [
+                {"offer_id": EXISTING_OFFER_ID, "share": 100, "state": "active"}
+            ],
+        }
+        geo_body = {
+            "campaign_id": MOCK_CAMPAIGN_ID,
+            "name": "Geo GM",
+            "type": "regular",
+            "schema": "redirect",
+            "action_type": "http",
+            "action_payload": "https://google.com",
+            "position": 1,
+            "filters": [{"name": "country", "mode": "accept", "payload": ["GM"]}],
+        }
+        if body == geo_body:
+            return httpx.Response(200, json={"id": MOCK_GEO_STREAM_ID, **geo_body})
+        if body == offers_body:
+            assert "action_type" not in body
+            return httpx.Response(
+                200, json={"id": MOCK_OFFERS_STREAM_ID, **offers_body}
+            )
+        raise AssertionError(f"unexpected POST /streams body: {body!r}")
+
+    return httpx.Response(404)
+
+
+def _keitaro_call_signature(request: httpx.Request) -> tuple[str, str]:
+    return request.method, request.url.path
+
+
+def test_create_campaign_and_two_streams_success(fastapi_app) -> None:
+    with api_client(fastapi_app, _handler_successful_create_chain) as (
+        client,
+        recorded,
+    ):
+        response = client.post(
+            "/api/campaigns",
+            json={
+                "name": _SUCCESS_CAMPAIGN_NAME,
+                "geo": "gm",
+                "offer_id": EXISTING_OFFER_ID,
+            },
+        )
+
+    assert response.status_code == 201
+    assert response.json() == {
+        "campaign_id": MOCK_CAMPAIGN_ID,
+        "geo_stream_id": MOCK_GEO_STREAM_ID,
+        "offers_stream_id": MOCK_OFFERS_STREAM_ID,
+    }
+
+    expected_order = [
+        ("GET", f"/offers/{EXISTING_OFFER_ID}"),
+        ("GET", "/domains"),
+        ("GET", "/groups"),
+        ("GET", "/traffic_sources"),
+        ("POST", "/campaigns"),
+        ("GET", f"/campaigns/{MOCK_CAMPAIGN_ID}"),
+        ("POST", "/streams"),
+        ("GET", f"/streams/{MOCK_GEO_STREAM_ID}"),
+        ("POST", "/streams"),
+        ("GET", f"/streams/{MOCK_OFFERS_STREAM_ID}"),
+        ("GET", f"/campaigns/{MOCK_CAMPAIGN_ID}/streams"),
+    ]
+    assert [_keitaro_call_signature(req) for req in recorded] == expected_order
 
 
 def test_harness_lists_campaigns_via_mock(fastapi_app) -> None:
