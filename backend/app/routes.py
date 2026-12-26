@@ -3,11 +3,13 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.db import check_database_connection
-from app.keitaro import KeitaroAuthError, KeitaroError
+from app.keitaro import KeitaroError
 from app.schemas import CreateCampaignRequest
 from app.services.campaign_create import (
     CreateCampaignConfigurationError,
+    CreateCampaignOperationError,
     CreateCampaignRejected,
+    create_campaign_with_streams,
     validate_create_campaign_prerequisites,
 )
 
@@ -32,8 +34,6 @@ def keitaro_campaigns(request: Request) -> dict[str, object]:
     client = request.app.state.keitaro
     try:
         campaigns = client.list_campaigns()
-    except KeitaroAuthError as exc:
-        raise HTTPException(status_code=401, detail=str(exc)) from exc
     except KeitaroError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
@@ -55,15 +55,30 @@ def create_campaign(request: Request, body: CreateCampaignRequest) -> JSONRespon
         raise HTTPException(status_code=422, detail=exc.detail) from exc
     except CreateCampaignConfigurationError as exc:
         raise HTTPException(status_code=502, detail=exc.detail) from exc
-    except KeitaroAuthError as exc:
-        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    except KeitaroError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    try:
+        result = create_campaign_with_streams(
+            client,
+            settings,
+            name=body.name,
+            normalized_geo=normalized_geo,
+            offer_id=body.offer_id,
+        )
+    except CreateCampaignOperationError as exc:
+        return JSONResponse(
+            status_code=exc.http_status,
+            content=exc.response_content(),
+        )
     except KeitaroError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     return JSONResponse(
-        status_code=501,
+        status_code=201,
         content={
-            "detail": "Campaign creation is not implemented yet",
-            "normalized_geo": normalized_geo,
+            "campaign_id": result.campaign_id,
+            "geo_stream_id": result.geo_stream_id,
+            "offers_stream_id": result.offers_stream_id,
         },
     )

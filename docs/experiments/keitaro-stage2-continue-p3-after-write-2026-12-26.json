@@ -1,0 +1,184 @@
+{
+  "log": [
+    {
+      "step": "P1",
+      "method": "GET",
+      "endpoint": "/campaigns/987",
+      "http_status": 200,
+      "response_json": {
+        "id": 987,
+        "alias": "0da8c037",
+        "name": "test_dombinskii_stage2_manual1",
+        "type": "position",
+        "uniqueness_method": "ip",
+        "cookies_ttl": 24,
+        "position": 9999,
+        "cost_type": "CPC",
+        "cost_value": 0,
+        "cost_currency": "USD",
+        "bind_visitors": "",
+        "token": "[REDACTED]",
+        "cost_auto": false,
+        "notes": "",
+        "parameters": {},
+        "uniqueness_use_cookies": true,
+        "traffic_loss": 0,
+        "bypass_cache": false,
+        "uniqueness_param": "",
+        "state": "active",
+        "group_id": 10332,
+        "traffic_source_id": 836,
+        "domain_id": 1813,
+        "created_at": "2026-12-25 20:59:07",
+        "updated_at": "2026-12-25 22:45:21",
+        "domain": "https://kt-emulator.test/",
+        "postbacks": [],
+        "group": "FORTESTS"
+      }
+    },
+    {
+      "step": "P2",
+      "method": "GET",
+      "endpoint": "/streams/1792",
+      "http_status": 200,
+      "response_json": {
+        "id": 1792,
+        "name": "Geo GM",
+        "campaign_id": 987,
+        "position": 1,
+        "state": "active",
+        "created_at": "2026-12-25 20:59:08",
+        "type": "regular",
+        "action_options": null,
+        "comments": null,
+        "action_type": "http",
+        "action_payload": "https://google.com",
+        "schema": "redirect",
+        "collect_clicks": true,
+        "filter_or": false,
+        "weight": 0,
+        "offer_selection": "before_click",
+        "filters": [
+          {
+            "id": 933,
+            "stream_id": 1792,
+            "name": "country",
+            "mode": "accept",
+            "payload": [
+              "GM"
+            ],
+            "oid": 933
+          }
+        ],
+        "triggers": [],
+        "landings": [],
+        "offers": []
+      }
+    },
+    {
+      "step": "P3",
+      "method": "GET",
+      "endpoint": "/campaigns/987/streams",
+      "http_status": 200,
+      "response_json": [
+        {
+          "id": 1792,
+          "name": "Geo GM",
+          "campaign_id": 987,
+          "position": 1,
+          "state": "active",
+          "created_at": "2026-12-25 20:59:08",
+          "type": "regular",
+          "action_options": null,
+          "comments": null,
+          "action_type": "http",
+          "action_payload": "https://google.com",
+          "schema": "redirect",
+          "collect_clicks": true,
+          "filter_or": false,
+          "weight": 0,
+          "offer_selection": "before_click",
+          "filters": [
+            {
+              "id": 933,
+              "stream_id": 1792,
+              "name": "country",
+              "mode": "accept",
+              "payload": [
+                "GM"
+              ],
+              "oid": 933
+            }
+          ],
+          "triggers": [],
+          "landings": [],
+          "offers": []
+        },
+        {
+          "id": 1793,
+          "name": "Офферы",
+          "campaign_id": 987,
+          "position": 2,
+          "state": "active",
+          "created_at": "2026-12-25 22:45:21",
+          "type": "default",
+          "action_options": null,
+          "comments": null,
+          "action_type": "http",
+          "action_payload": null,
+          "schema": "landings",
+          "collect_clicks": true,
+          "filter_or": false,
+          "weight": 0,
+          "offer_selection": "before_click",
+          "filters": [],
+          "triggers": [],
+          "landings": [],
+          "offers": [
+            {
+              "id": 2791,
+              "stream_id": 1793,
+              "offer_id": 18001,
+              "state": "active",
+              "share": 100,
+              "created_at": "2026-12-25 22:45:21",
+              "updated_at": "2026-12-25 22:45:21"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": {
+    "mode": "precheck_only",
+    "stopped_at": "pre-check stream list unexpected",
+    "campaign_id": 987,
+    "geo_stream_id": 1792,
+    "offers_stream_id": null,
+    "confirmed": {
+      "campaign": true,
+      "geo_stream": true
+    },
+    "mismatches": [
+      {
+        "field": "streams.length",
+        "expected": 1,
+        "actual": 2
+      }
+    ],
+    "planned_offers_post": {
+      "campaign_id": 987,
+      "name": "Офферы",
+      "type": "default",
+      "schema": "landings",
+      "position": 2,
+      "offers": [
+        {
+          "offer_id": 18001,
+          "share": 100,
+          "state": "active"
+        }
+      ]
+    }
+  }
+}

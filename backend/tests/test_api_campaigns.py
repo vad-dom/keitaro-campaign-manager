@@ -152,20 +152,16 @@ def test_reject_before_write_invalid_geo_or_missing_offer(fastapi_app) -> None:
         _assert_no_keitaro_posts(recorded_offer)
 
 
-def test_geo_normalized_to_uppercase_before_create_step(fastapi_app) -> None:
+def test_reject_before_write_non_iso_geo_code(fastapi_app) -> None:
     with api_client(
         fastapi_app,
         lambda req: handler_prerequisites_catalog(req),
     ) as (client, recorded):
         response = client.post(
             "/api/campaigns",
-            json={**_CAMPAIGN_BODY, "geo": "gm"},
+            json={**_CAMPAIGN_BODY, "geo": "GMB"},
         )
-        assert response.status_code == 501
-        assert response.json() == {
-            "detail": "Campaign creation is not implemented yet",
-            "normalized_geo": "GM",
-        }
+        assert response.status_code == 422
         _assert_no_keitaro_posts(recorded)
 
 
@@ -210,76 +206,85 @@ def _expected_campaign_post(name: str) -> dict[str, object]:
     }
 
 
+def _expected_geo_stream_post(
+    campaign_id: int = MOCK_CAMPAIGN_ID,
+    *,
+    geo: str = "GM",
+) -> dict[str, object]:
+    return {
+        "campaign_id": campaign_id,
+        "name": f"Geo {geo}",
+        "type": "regular",
+        "schema": "redirect",
+        "action_type": "http",
+        "action_payload": "https://google.com",
+        "position": 1,
+        "filters": [{"name": "country", "mode": "accept", "payload": [geo]}],
+    }
+
+
+def _expected_offers_stream_post(
+    campaign_id: int = MOCK_CAMPAIGN_ID,
+) -> dict[str, object]:
+    return {
+        "campaign_id": campaign_id,
+        "name": "Офферы",
+        "type": "default",
+        "schema": "landings",
+        "position": 2,
+        "offers": [{"offer_id": EXISTING_OFFER_ID, "share": 100, "state": "active"}],
+    }
+
+
 def _handler_successful_create_chain(request: httpx.Request) -> httpx.Response:
-    """Stateful mock: prerequisites, writes, and confirmation reads."""
+    """Prerequisites, writes, and confirmation reads for the happy path."""
     method = request.method
     path = request.url.path
 
     if method == "GET":
-        if path == f"/offers/{EXISTING_OFFER_ID}":
-            return httpx.Response(
-                200, json={"id": EXISTING_OFFER_ID, "name": "mock-offer"}
-            )
-        if path == "/domains":
-            return httpx.Response(200, json=[{"id": DOMAIN_ID}])
-        if path == "/groups" and request.url.params.get("type") == "campaigns":
-            return httpx.Response(200, json=[{"id": GROUP_ID}])
-        if path == "/traffic_sources":
-            return httpx.Response(200, json=[{"id": SOURCE_ID}])
+        catalog_response = handler_prerequisites_catalog(request)
+        if catalog_response.status_code != 404:
+            return catalog_response
+        campaign_post = _expected_campaign_post(_SUCCESS_CAMPAIGN_NAME)
+        geo_post = _expected_geo_stream_post()
+        offers_post = _expected_offers_stream_post()
         if path == f"/campaigns/{MOCK_CAMPAIGN_ID}":
-            return httpx.Response(
-                200,
-                json={
-                    "id": MOCK_CAMPAIGN_ID,
-                    **_expected_campaign_post(_SUCCESS_CAMPAIGN_NAME),
-                },
-            )
+            return httpx.Response(200, json={"id": MOCK_CAMPAIGN_ID, **campaign_post})
         if path == f"/streams/{MOCK_GEO_STREAM_ID}":
+            stand_like_filters = [
+                {
+                    "id": 933,
+                    "stream_id": MOCK_GEO_STREAM_ID,
+                    "oid": 933,
+                    **geo_post["filters"][0],
+                }
+            ]
             return httpx.Response(
                 200,
                 json={
                     "id": MOCK_GEO_STREAM_ID,
-                    "campaign_id": MOCK_CAMPAIGN_ID,
-                    "name": "Geo GM",
-                    "type": "regular",
-                    "schema": "redirect",
-                    "action_type": "http",
-                    "action_payload": "https://google.com",
-                    "position": 1,
-                    "filters": [
-                        {
-                            "name": "country",
-                            "mode": "accept",
-                            "payload": ["GM"],
-                        }
-                    ],
+                    **{k: v for k, v in geo_post.items() if k != "filters"},
+                    "filters": stand_like_filters,
                 },
             )
         if path == f"/streams/{MOCK_OFFERS_STREAM_ID}":
             return httpx.Response(
-                200,
-                json={
-                    "id": MOCK_OFFERS_STREAM_ID,
-                    "campaign_id": MOCK_CAMPAIGN_ID,
-                    "name": "Офферы",
-                    "type": "default",
-                    "schema": "landings",
-                    "position": 2,
-                    "offers": [
-                        {
-                            "offer_id": EXISTING_OFFER_ID,
-                            "share": 100,
-                            "state": "active",
-                        }
-                    ],
-                },
+                200, json={"id": MOCK_OFFERS_STREAM_ID, **offers_post}
             )
         if path == f"/campaigns/{MOCK_CAMPAIGN_ID}/streams":
             return httpx.Response(
                 200,
                 json=[
-                    {"id": MOCK_GEO_STREAM_ID, "position": 1, "name": "Geo GM"},
-                    {"id": MOCK_OFFERS_STREAM_ID, "position": 2, "name": "Офферы"},
+                    {
+                        "id": MOCK_GEO_STREAM_ID,
+                        "position": 1,
+                        "name": geo_post["name"],
+                    },
+                    {
+                        "id": MOCK_OFFERS_STREAM_ID,
+                        "position": 2,
+                        "name": offers_post["name"],
+                    },
                 ],
             )
         return httpx.Response(404)
@@ -296,26 +301,8 @@ def _handler_successful_create_chain(request: httpx.Request) -> httpx.Response:
     if method == "POST" and path == "/streams":
         body = _parse_json(request)
         assert isinstance(body, dict)
-        offers_body = {
-            "campaign_id": MOCK_CAMPAIGN_ID,
-            "name": "Офферы",
-            "type": "default",
-            "schema": "landings",
-            "position": 2,
-            "offers": [
-                {"offer_id": EXISTING_OFFER_ID, "share": 100, "state": "active"}
-            ],
-        }
-        geo_body = {
-            "campaign_id": MOCK_CAMPAIGN_ID,
-            "name": "Geo GM",
-            "type": "regular",
-            "schema": "redirect",
-            "action_type": "http",
-            "action_payload": "https://google.com",
-            "position": 1,
-            "filters": [{"name": "country", "mode": "accept", "payload": ["GM"]}],
-        }
+        geo_body = _expected_geo_stream_post()
+        offers_body = _expected_offers_stream_post()
         if body == geo_body:
             return httpx.Response(200, json={"id": MOCK_GEO_STREAM_ID, **geo_body})
         if body == offers_body:

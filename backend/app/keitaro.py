@@ -14,6 +14,10 @@ class KeitaroError(Exception):
     """Keitaro API or transport failure without sensitive details in the message."""
 
 
+class KeitaroTimeoutError(KeitaroError):
+    """Keitaro request timed out."""
+
+
 class KeitaroAuthError(KeitaroError):
     """Keitaro rejected the API key."""
 
@@ -55,18 +59,34 @@ class KeitaroClient:
     def list_traffic_sources(self) -> list[object]:
         return self._read_json_list("/traffic_sources")
 
+    def create_campaign(self, body: dict[str, Any]) -> dict[str, Any]:
+        return self._post_json_object("/campaigns", body)
+
+    def get_campaign(self, campaign_id: int) -> dict[str, Any]:
+        return self._read_json_object(f"/campaigns/{campaign_id}")
+
+    def create_stream(self, body: dict[str, Any]) -> dict[str, Any]:
+        return self._post_json_object("/streams", body)
+
+    def get_stream(self, stream_id: int) -> dict[str, Any]:
+        return self._read_json_object(f"/streams/{stream_id}")
+
+    def list_campaign_streams(self, campaign_id: int) -> list[object]:
+        return self._read_json_list(f"/campaigns/{campaign_id}/streams")
+
     def _request(
         self,
         method: str,
         path: str,
         *,
         params: dict[str, str] | None = None,
+        json: dict[str, Any] | None = None,
     ) -> httpx.Response:
         try:
-            return self._client.request(method, path, params=params)
+            return self._client.request(method, path, params=params, json=json)
         except httpx.TimeoutException as exc:
             logger.warning("Keitaro %s %s timed out", method, path)
-            raise KeitaroError("Keitaro request timed out") from exc
+            raise KeitaroTimeoutError("Keitaro request timed out") from exc
         except httpx.RequestError as exc:
             logger.warning(
                 "Keitaro %s %s connection error: %s",
@@ -100,6 +120,29 @@ class KeitaroClient:
 
         if not isinstance(data, list):
             logger.warning("Keitaro GET %s returned unexpected JSON type", path)
+            raise KeitaroError("Keitaro returned an unexpected response shape")
+
+        return data
+
+    def _post_json_object(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
+        response = self._request("POST", path, json=body)
+        if response.status_code == 401:
+            raise KeitaroAuthError("Keitaro authorization failed")
+        if not (200 <= response.status_code < 300):
+            raise KeitaroHTTPError(response.status_code)
+
+        if not response.content:
+            logger.warning("Keitaro POST %s returned empty body", path)
+            raise KeitaroError("Keitaro returned an empty response")
+
+        try:
+            data = response.json()
+        except ValueError as exc:
+            logger.warning("Keitaro POST %s returned non-JSON body", path)
+            raise KeitaroError("Keitaro returned an invalid response") from exc
+
+        if not isinstance(data, dict):
+            logger.warning("Keitaro POST %s returned unexpected JSON type", path)
             raise KeitaroError("Keitaro returned an unexpected response shape")
 
         return data
